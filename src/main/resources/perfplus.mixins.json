@@ -6,6 +6,7 @@
   "client": [
     "InactivityFpsLimiterMixin",
     "EntityRendererMixin",
+    "BlockEntityRenderDispatcherMixin",
     "ParticleManagerMixin",
     "SoundSystemMixin",
     "TextFieldWidgetMixin"

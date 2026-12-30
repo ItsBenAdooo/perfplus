@@ -53,6 +53,9 @@ public final class PerfPlusRuntime {
     private static volatile boolean debugifyLoaded = false;
     private static volatile long chatOpenedAtNanos = 0L;
     private static volatile boolean chatFirstCharGuarded = false;
+    private static final Object PARTICLE_WINDOW_LOCK = new Object();
+    private static long particleWindowStartNanos = 0L;
+    private static int particleWindowCount = 0;
 
     private PerfPlusRuntime() {
     }
@@ -224,5 +227,36 @@ public final class PerfPlusRuntime {
             return false;
         }
         return sampleZeroToOne < clampedRate;
+    }
+
+    /**
+     * Enforces a per-second cap on cosmetic ambient particles to prevent FPS spikes
+     * during dense portal/fire/weather particle bursts.
+     */
+    public static boolean tryAcquireParticleBudget(long nowNanos, int maxPerSecond) {
+        if (maxPerSecond <= 0) {
+            return true;
+        }
+        int cap = clampInt(maxPerSecond, 10, 10000);
+        synchronized (PARTICLE_WINDOW_LOCK) {
+            long elapsed = nowNanos - particleWindowStartNanos;
+            if (particleWindowStartNanos == 0L || elapsed < 0L || elapsed >= 1_000_000_000L) {
+                particleWindowStartNanos = nowNanos;
+                particleWindowCount = 1;
+                return true;
+            }
+            if (particleWindowCount >= cap) {
+                return false;
+            }
+            particleWindowCount++;
+            return true;
+        }
+    }
+
+    public static void resetParticleBudget() {
+        synchronized (PARTICLE_WINDOW_LOCK) {
+            particleWindowStartNanos = 0L;
+            particleWindowCount = 0;
+        }
     }
 }

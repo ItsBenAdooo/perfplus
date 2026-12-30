@@ -37,10 +37,17 @@ public final class PerfPlusConfig {
     public double maxParticleDistance = 48.0;
     public boolean reduceParticlesWhenUnfocused = true;
     public float ambientParticleRate = 0.75f;
+    public int maxAmbientParticlesPerSecond = 160;
 
-    // Ground shadow culling (entities stay 100% visible)
+    // Ground shadow & nameplate culling (entities stay 100% visible)
     public boolean shadowCullingEnabled = true;
     public double maxEntityShadowDistance = 32.0;
+    public boolean entityLabelCullingEnabled = true;
+    public double maxEntityLabelDistance = 40.0;
+
+    // Distant block entity culling (chests, signs, banners; beacons stay visible)
+    public boolean blockEntityCullingEnabled = true;
+    public double maxBlockEntityDistance = 48.0;
 
     // Safe, vanilla-parity client bugfixes
     public boolean fixSpectatorBlockBreakEffects = true;
@@ -58,8 +65,11 @@ public final class PerfPlusConfig {
 
         this.maxParticleDistance = PerfPlusRuntime.clampDouble(this.maxParticleDistance, 8.0, 128.0);
         this.ambientParticleRate = PerfPlusRuntime.clampFloat(this.ambientParticleRate, 0.0f, 1.0f);
+        this.maxAmbientParticlesPerSecond = PerfPlusRuntime.clampInt(this.maxAmbientParticlesPerSecond, 20, 1000);
 
         this.maxEntityShadowDistance = PerfPlusRuntime.clampDouble(this.maxEntityShadowDistance, 4.0, 128.0);
+        this.maxEntityLabelDistance = PerfPlusRuntime.clampDouble(this.maxEntityLabelDistance, 8.0, 128.0);
+        this.maxBlockEntityDistance = PerfPlusRuntime.clampDouble(this.maxBlockEntityDistance, 16.0, 128.0);
     }
 
     public PerfPlusConfig sanitizedCopy() {
@@ -74,8 +84,13 @@ public final class PerfPlusConfig {
         copy.maxParticleDistance = this.maxParticleDistance;
         copy.reduceParticlesWhenUnfocused = this.reduceParticlesWhenUnfocused;
         copy.ambientParticleRate = this.ambientParticleRate;
+        copy.maxAmbientParticlesPerSecond = this.maxAmbientParticlesPerSecond;
         copy.shadowCullingEnabled = this.shadowCullingEnabled;
         copy.maxEntityShadowDistance = this.maxEntityShadowDistance;
+        copy.entityLabelCullingEnabled = this.entityLabelCullingEnabled;
+        copy.maxEntityLabelDistance = this.maxEntityLabelDistance;
+        copy.blockEntityCullingEnabled = this.blockEntityCullingEnabled;
+        copy.maxBlockEntityDistance = this.maxBlockEntityDistance;
         copy.fixSpectatorBlockBreakEffects = this.fixSpectatorBlockBreakEffects;
         copy.fixLinuxChatKeyLeak = this.fixLinuxChatKeyLeak;
         copy.fixUnfocusedVolumeLeak = this.fixUnfocusedVolumeLeak;

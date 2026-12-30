@@ -71,7 +71,11 @@ public abstract class ParticleManagerMixin {
             float sample = ThreadLocalRandom.current().nextFloat();
             if (!PerfPlusRuntime.shouldAllowByRate(cfg.ambientParticleRate, sample)) {
                 cir.setReturnValue(null);
+                return;
             }
+        }
+        if (!PerfPlusRuntime.tryAcquireParticleBudget(System.nanoTime(), cfg.maxAmbientParticlesPerSecond)) {
+            cir.setReturnValue(null);
         }
     }
 

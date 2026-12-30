@@ -20,7 +20,10 @@ class PerfPlusConfigTest {
         cfg.unfocusedVolumeMultiplier = 3.5f;
         cfg.maxParticleDistance = 999.0;
         cfg.ambientParticleRate = Float.NEGATIVE_INFINITY;
+        cfg.maxAmbientParticlesPerSecond = 5000;
         cfg.maxEntityShadowDistance = Double.NaN;
+        cfg.maxEntityLabelDistance = 1.0;
+        cfg.maxBlockEntityDistance = 999.0;
 
         cfg.sanitize();
 
@@ -30,7 +33,10 @@ class PerfPlusConfigTest {
         assertEquals(1.0f, cfg.unfocusedVolumeMultiplier);
         assertEquals(128.0, cfg.maxParticleDistance);
         assertEquals(0.0f, cfg.ambientParticleRate);
+        assertEquals(1000, cfg.maxAmbientParticlesPerSecond);
         assertEquals(4.0, cfg.maxEntityShadowDistance);
+        assertEquals(8.0, cfg.maxEntityLabelDistance);
+        assertEquals(128.0, cfg.maxBlockEntityDistance);
 
         cfg.unfocusedVolumeMultiplier = Float.POSITIVE_INFINITY;
         cfg.maxParticleDistance = Double.POSITIVE_INFINITY;

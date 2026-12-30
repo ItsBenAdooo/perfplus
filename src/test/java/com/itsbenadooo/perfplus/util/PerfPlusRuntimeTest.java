@@ -12,6 +12,7 @@ class PerfPlusRuntimeTest {
     void resetState() {
         PerfPlusRuntime.updateCompanionState(false, false);
         PerfPlusRuntime.resetChatScreenGuard();
+        PerfPlusRuntime.resetParticleBudget();
     }
 
     @Test
@@ -110,5 +111,16 @@ class PerfPlusRuntimeTest {
         assertFalse(PerfPlusRuntime.shouldSuppressInitialChatChar(true, true, t0 + 90_000_000L, '/', true));
         PerfPlusRuntime.notifyChatScreenOpened(t0);
         assertFalse(PerfPlusRuntime.shouldSuppressInitialChatChar(true, true, t0 - 1_000L, 't', false));
+    }
+
+    @Test
+    void particleBurstBudgetCapsPerSecondAndResetsNextSecond() {
+        long t0 = 5_000_000_000L;
+        for (int i = 0; i < 10; i++) {
+            assertTrue(PerfPlusRuntime.tryAcquireParticleBudget(t0 + i * 1_000L, 10));
+        }
+        assertFalse(PerfPlusRuntime.tryAcquireParticleBudget(t0 + 500_000_000L, 10));
+        // Next 1-second window resets cleanly
+        assertTrue(PerfPlusRuntime.tryAcquireParticleBudget(t0 + 1_000_000_001L, 10));
     }
 }

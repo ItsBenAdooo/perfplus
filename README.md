@@ -17,8 +17,9 @@ All Mixins are registered in [`perfplus.mixins.json`](src/main/resources/perfplu
 | --- | --- | --- |
 | [`InactivityFpsLimiterMixin`](src/main/java/com/itsbenadooo/perfplus/mixin/InactivityFpsLimiterMixin.java) | `InactivityFpsLimiter#update` | Lowers (never raises) FPS cap when unfocused, minimized, or idle on `TitleScreen`/`GameMenuScreen`. Auto-yields to `dynamic_fps`. |
 | [`SoundSystemMixin`](src/main/java/com/itsbenadooo/perfplus/mixin/SoundSystemMixin.java) | `SoundSystem#getAdjustedVolume(float, SoundCategory)`, `#tick(boolean)` | Scales/mutes audio transiently when unfocused or minimized and refreshes already-playing sources on transitions without stopping streams or modifying saved `GameOptions`. Auto-yields to `dynamic_fps`. |
-| [`ParticleManagerMixin`](src/main/java/com/itsbenadooo/perfplus/mixin/ParticleManagerMixin.java) | `ParticleManager#addParticle`, `#addBlockBreakingParticles` | Budgets ambient decorative vanilla particles (unfocused skip, camera-distance cap, spawn rate) without dropping gameplay-critical particles, and suppresses local Spectator block-breaking particles (MC-46766) while keeping other players' world break debris visible. Auto-yields the spectator fix to `debugify`. |
-| [`EntityRendererMixin`](src/main/java/com/itsbenadooo/perfplus/mixin/EntityRendererMixin.java) | `EntityRenderer#getShadowRadius(EntityRenderState)` | Sets ground shadow radius to `0.0f` beyond `maxEntityShadowDistance`. Entities themselves remain 100% visible. |
+| [`ParticleManagerMixin`](src/main/java/com/itsbenadooo/perfplus/mixin/ParticleManagerMixin.java) | `ParticleManager#addParticle`, `#addBlockBreakingParticles` | Budgets ambient decorative vanilla particles (unfocused skip, camera-distance cap, spawn rate, per-second burst cap) without dropping gameplay-critical particles, and suppresses local Spectator block-breaking particles (MC-46766) while keeping other players' world break debris visible. Auto-yields the spectator fix to `debugify`. |
+| [`EntityRendererMixin`](src/main/java/com/itsbenadooo/perfplus/mixin/EntityRendererMixin.java) | `EntityRenderer#getShadowRadius(EntityRenderState)`, `#hasLabel` | Sets ground shadow radius to `0.0f` beyond `maxEntityShadowDistance` and skips distant entity nameplate labels beyond `maxEntityLabelDistance`. Entities themselves remain 100% visible. |
+| [`BlockEntityRenderDispatcherMixin`](src/main/java/com/itsbenadooo/perfplus/mixin/BlockEntityRenderDispatcherMixin.java) | `BlockEntityRenderDispatcher#get(BlockEntity)` (`require = 0`) | Skips rendering distant block entities (chests, signs, banners, skulls, beds) beyond `maxBlockEntityDistance`. Beacons always stay visible. |
 | [`TextFieldWidgetMixin`](src/main/java/com/itsbenadooo/perfplus/mixin/TextFieldWidgetMixin.java) | `TextFieldWidget#charTyped(CharInput)` (`require = 0`) | Blocks the spurious initial chat (`'t'`/`'T'`) or command (`'/'`) key leaked on Linux GLFW within 80 ms of opening a new `ChatScreen` (MC-122477; auto-yields to `debugify`). |
 
 ---
@@ -39,8 +40,13 @@ Settings are stored at `config/perfplus.json`, sanitized/clamped on load and sav
 | `maxParticleDistance` | `48.0` | `8.0..128.0` | Max distance (blocks) from camera to spawn ambient decorative particles. |
 | `reduceParticlesWhenUnfocused` | `true` | `boolean` | Skips ambient decorative particle spawns while window is unfocused. |
 | `ambientParticleRate` | `0.75` | `0.0..1.0` | Fraction of ambient decorative particles allowed to spawn (`1.0` keeps all). |
+| `maxAmbientParticlesPerSecond` | `160` | `20..1000` | Per-second cap on cosmetic ambient particles to prevent FPS spikes in dense particle scenes. |
 | `shadowCullingEnabled` | `true` | `boolean` | Enables distant entity ground shadow removal. |
 | `maxEntityShadowDistance` | `32.0` | `4.0..128.0` | Max distance (blocks) from camera to draw entity ground shadows. |
+| `entityLabelCullingEnabled` | `true` | `boolean` | Enables distant entity nameplate/label culling. |
+| `maxEntityLabelDistance` | `40.0` | `8.0..128.0` | Max distance (blocks) from camera to render entity nameplates. |
+| `blockEntityCullingEnabled` | `true` | `boolean` | Enables distant block entity culling (chests, signs, banners; beacons excluded). |
+| `maxBlockEntityDistance` | `48.0` | `16.0..128.0` | Max distance (blocks) from camera to render non-beacon block entities. |
 | `fixSpectatorBlockBreakEffects` | `true` | `boolean` | Suppresses local Spectator block-breaking particles (MC-46766). |
 | `fixLinuxChatKeyLeak` | `true` | `boolean` | Suppresses initial Linux GLFW chat/command trigger key leak (MC-122477). |
 | `fixUnfocusedVolumeLeak` | `true` | `boolean` | Enables unfocused/minimized transient volume scaling in `SoundSystem` (active sounds included). |

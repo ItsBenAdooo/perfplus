@@ -22,7 +22,10 @@ public final class PerfPlusConfigScreen extends Screen {
     private static final int[] MENU_FPS_STEPS = {15, 30, 45, 60, 90, 120, 144, 240, 260};
     private static final float[] PERCENT_STEPS = {0.0f, 0.25f, 0.5f, 0.75f, 1.0f};
     private static final double[] PARTICLE_DIST_STEPS = {16.0, 24.0, 32.0, 48.0, 64.0, 96.0, 128.0};
+    private static final int[] PARTICLE_CAP_STEPS = {60, 100, 160, 250, 500, 1000};
     private static final double[] SHADOW_DIST_STEPS = {8.0, 16.0, 24.0, 32.0, 48.0, 64.0, 96.0};
+    private static final double[] LABEL_DIST_STEPS = {16.0, 24.0, 32.0, 40.0, 64.0, 96.0, 128.0};
+    private static final double[] BLOCK_ENTITY_DIST_STEPS = {24.0, 32.0, 48.0, 64.0, 96.0, 128.0};
     private static final int FO_PAGE_SIZE = 7;
 
     private final Screen parent;
@@ -97,8 +100,8 @@ public final class PerfPlusConfigScreen extends Screen {
         int colLeft = centerX - rowW - 4;
         int colRight = centerX + 4;
         int rowH = 20;
-        int y = 62;
-        int stepY = 24;
+        int y = 56;
+        int stepY = 22;
 
         addToggle(colLeft, y, rowW, rowH, "perfplus.option.dynamicFpsEnabled",
                 draft.dynamicFpsEnabled, v -> draft.dynamicFpsEnabled = v);
@@ -139,6 +142,25 @@ public final class PerfPlusConfigScreen extends Screen {
         addDoubleCycle(colRight, y, rowW, rowH, "perfplus.option.maxEntityShadowDistance",
                 "perfplus.value.blocks", draft.maxEntityShadowDistance, SHADOW_DIST_STEPS,
                 v -> draft.maxEntityShadowDistance = v);
+        y += stepY;
+
+        addToggle(colLeft, y, rowW, rowH, "perfplus.option.entityLabelCullingEnabled",
+                draft.entityLabelCullingEnabled, v -> draft.entityLabelCullingEnabled = v);
+        addDoubleCycle(colRight, y, rowW, rowH, "perfplus.option.maxEntityLabelDistance",
+                "perfplus.value.blocks", draft.maxEntityLabelDistance, LABEL_DIST_STEPS,
+                v -> draft.maxEntityLabelDistance = v);
+        y += stepY;
+
+        addToggle(colLeft, y, rowW, rowH, "perfplus.option.blockEntityCullingEnabled",
+                draft.blockEntityCullingEnabled, v -> draft.blockEntityCullingEnabled = v);
+        addDoubleCycle(colRight, y, rowW, rowH, "perfplus.option.maxBlockEntityDistance",
+                "perfplus.value.blocks", draft.maxBlockEntityDistance, BLOCK_ENTITY_DIST_STEPS,
+                v -> draft.maxBlockEntityDistance = v);
+        y += stepY;
+
+        addIntCycle(colLeft, y, rowW, rowH, "perfplus.option.maxAmbientParticlesPerSecond",
+                "perfplus.value.persec", draft.maxAmbientParticlesPerSecond, PARTICLE_CAP_STEPS,
+                v -> draft.maxAmbientParticlesPerSecond = v);
     }
 
     private void initBugFixesTab(int centerX) {
@@ -385,8 +407,13 @@ public final class PerfPlusConfigScreen extends Screen {
         dst.maxParticleDistance = src.maxParticleDistance;
         dst.reduceParticlesWhenUnfocused = src.reduceParticlesWhenUnfocused;
         dst.ambientParticleRate = src.ambientParticleRate;
+        dst.maxAmbientParticlesPerSecond = src.maxAmbientParticlesPerSecond;
         dst.shadowCullingEnabled = src.shadowCullingEnabled;
         dst.maxEntityShadowDistance = src.maxEntityShadowDistance;
+        dst.entityLabelCullingEnabled = src.entityLabelCullingEnabled;
+        dst.maxEntityLabelDistance = src.maxEntityLabelDistance;
+        dst.blockEntityCullingEnabled = src.blockEntityCullingEnabled;
+        dst.maxBlockEntityDistance = src.maxBlockEntityDistance;
         dst.fixSpectatorBlockBreakEffects = src.fixSpectatorBlockBreakEffects;
         dst.fixLinuxChatKeyLeak = src.fixLinuxChatKeyLeak;
         dst.fixUnfocusedVolumeLeak = src.fixUnfocusedVolumeLeak;
