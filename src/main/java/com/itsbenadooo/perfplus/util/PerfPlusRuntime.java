@@ -54,12 +54,15 @@ public final class PerfPlusRuntime {
     private static volatile boolean debugifyLoaded = false;
     private static volatile long chatOpenedAtNanos = 0L;
     private static volatile boolean chatFirstCharGuarded = false;
-    private static final long FRAME_SPIKE_THRESHOLD_NANOS = 25_000_000L; // 25 ms (<40 FPS)
+    private static final long FRAME_SPIKE_THRESHOLD_NANOS = 16_700_000L; // >16.7 ms (<60 FPS)
     private static final long FRAME_SPIKE_HOLD_NANOS = 500_000_000L; // 500 ms recovery window
+    private static final int MAX_AMBIENT_PER_FRAME = 8;
     private static volatile long lastFrameNanos = 0L;
     private static volatile long frameSpikeUntilNanos = 0L;
+    private static volatile boolean frameSpikeNow = false;
     private static volatile long particleWindowStartNanos = 0L;
     private static final AtomicInteger PARTICLE_WINDOW_COUNT = new AtomicInteger(0);
+    private static final AtomicInteger FRAME_PARTICLE_COUNT = new AtomicInteger(0);
 
     private PerfPlusRuntime() {
     }
@@ -238,6 +241,9 @@ public final class PerfPlusRuntime {
      * during dense portal/fire/weather particle bursts.
      */
     public static boolean tryAcquireParticleBudget(long nowNanos, int maxPerSecond) {
+        if (FRAME_PARTICLE_COUNT.incrementAndGet() > MAX_AMBIENT_PER_FRAME) {
+            return false;
+        }
         if (maxPerSecond <= 0) {
             return true;
         }
@@ -255,16 +261,19 @@ public final class PerfPlusRuntime {
     public static void resetParticleBudget() {
         particleWindowStartNanos = 0L;
         PARTICLE_WINDOW_COUNT.set(0);
+        FRAME_PARTICLE_COUNT.set(0);
     }
 
     /**
-     * Tracks focused in-game frame durations and activates a brief smoothing window
-     * when a frame exceeds 25 ms (&lt;40 FPS) to help recover from stutters.
+     * Tracks focused in-game frame durations once per frame (avoiding per-entity nanoTime syscalls)
+     * and activates a 500 ms smoothing window whenever a frame exceeds 16.7 ms (&lt;60 FPS).
      */
     public static void recordFrameNanos(long nowNanos, boolean focused, boolean minimized, boolean onMenuScreen) {
+        FRAME_PARTICLE_COUNT.set(0);
         if (!focused || minimized || onMenuScreen) {
             lastFrameNanos = 0L;
             frameSpikeUntilNanos = 0L;
+            frameSpikeNow = false;
             return;
         }
         long prev = lastFrameNanos;
@@ -272,6 +281,12 @@ public final class PerfPlusRuntime {
         if (prev != 0L && (nowNanos - prev) > FRAME_SPIKE_THRESHOLD_NANOS) {
             frameSpikeUntilNanos = nowNanos + FRAME_SPIKE_HOLD_NANOS;
         }
+        long until = frameSpikeUntilNanos;
+        frameSpikeNow = until != 0L && nowNanos <= until;
+    }
+
+    public static boolean isFrameSpikeActive(boolean adaptiveEnabled) {
+        return adaptiveEnabled && frameSpikeNow;
     }
 
     public static boolean isFrameSpikeActive(boolean adaptiveEnabled, long nowNanos) {
@@ -282,6 +297,10 @@ public final class PerfPlusRuntime {
         return until != 0L && nowNanos <= until;
     }
 
+    public static double effectiveDistance(double baseDistance, boolean adaptiveEnabled) {
+        return isFrameSpikeActive(adaptiveEnabled) ? baseDistance * 0.5 : baseDistance;
+    }
+
     public static double effectiveDistance(double baseDistance, boolean adaptiveEnabled, long nowNanos) {
         return isFrameSpikeActive(adaptiveEnabled, nowNanos) ? baseDistance * 0.5 : baseDistance;
     }
@@ -289,5 +308,7 @@ public final class PerfPlusRuntime {
     public static void resetFrameSpikeState() {
         lastFrameNanos = 0L;
         frameSpikeUntilNanos = 0L;
+        frameSpikeNow = false;
+        FRAME_PARTICLE_COUNT.set(0);
     }
 }

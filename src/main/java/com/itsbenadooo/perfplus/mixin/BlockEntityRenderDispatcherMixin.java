@@ -59,8 +59,7 @@ public abstract class BlockEntityRenderDispatcherMixin {
         double distSq = dx * dx + dy * dy + dz * dz;
         double maxDist = PerfPlusRuntime.effectiveDistance(
                 cfg.maxBlockEntityDistance,
-                cfg.adaptiveFrameSmoothing,
-                System.nanoTime()
+                cfg.adaptiveFrameSmoothing
         );
         if (PerfPlusRuntime.isBeyondDistance(distSq, maxDist)) {
             cir.setReturnValue(null);

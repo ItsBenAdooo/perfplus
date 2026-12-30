@@ -75,24 +75,23 @@ public abstract class ParticleManagerMixin {
             cir.setReturnValue(null);
             return;
         }
-        long now = System.nanoTime();
-        double maxDist = PerfPlusRuntime.effectiveDistance(cfg.maxParticleDistance, cfg.adaptiveFrameSmoothing, now);
-        double distSq = perfplus$squaredDistanceFromCamera(client, x, y, z);
-        if (distSq >= 0.0 && PerfPlusRuntime.isBeyondDistance(distSq, maxDist)) {
+        if (PerfPlusRuntime.isFrameSpikeActive(cfg.adaptiveFrameSmoothing)) {
             cir.setReturnValue(null);
             return;
         }
-        float effectiveRate = PerfPlusRuntime.isFrameSpikeActive(cfg.adaptiveFrameSmoothing, now)
-                ? cfg.ambientParticleRate * 0.25f
-                : cfg.ambientParticleRate;
-        if (effectiveRate < 1.0f) {
+        double distSq = perfplus$squaredDistanceFromCamera(client, x, y, z);
+        if (distSq >= 0.0 && PerfPlusRuntime.isBeyondDistance(distSq, cfg.maxParticleDistance)) {
+            cir.setReturnValue(null);
+            return;
+        }
+        if (cfg.ambientParticleRate < 1.0f) {
             float sample = ThreadLocalRandom.current().nextFloat();
-            if (!PerfPlusRuntime.shouldAllowByRate(effectiveRate, sample)) {
+            if (!PerfPlusRuntime.shouldAllowByRate(cfg.ambientParticleRate, sample)) {
                 cir.setReturnValue(null);
                 return;
             }
         }
-        if (!PerfPlusRuntime.tryAcquireParticleBudget(now, cfg.maxAmbientParticlesPerSecond)) {
+        if (!PerfPlusRuntime.tryAcquireParticleBudget(System.nanoTime(), cfg.maxAmbientParticlesPerSecond)) {
             cir.setReturnValue(null);
         }
     }

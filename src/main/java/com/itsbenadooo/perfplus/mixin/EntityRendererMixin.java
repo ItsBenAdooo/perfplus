@@ -32,8 +32,7 @@ public abstract class EntityRendererMixin<T extends Entity, S extends EntityRend
         }
         double maxDist = PerfPlusRuntime.effectiveDistance(
                 cfg.maxEntityShadowDistance,
-                cfg.adaptiveFrameSmoothing,
-                System.nanoTime()
+                cfg.adaptiveFrameSmoothing
         );
         if (PerfPlusRuntime.isBeyondDistance(state.squaredDistanceToCamera, maxDist)) {
             cir.setReturnValue(0.0f);
@@ -53,8 +52,7 @@ public abstract class EntityRendererMixin<T extends Entity, S extends EntityRend
         }
         double maxDist = PerfPlusRuntime.effectiveDistance(
                 cfg.maxEntityLabelDistance,
-                cfg.adaptiveFrameSmoothing,
-                System.nanoTime()
+                cfg.adaptiveFrameSmoothing
         );
         if (PerfPlusRuntime.isBeyondDistance(squaredDistanceToCamera, maxDist)) {
             cir.setReturnValue(false);
