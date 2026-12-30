@@ -7,6 +7,8 @@
   "perfplus.button.save": "Save & Close",
   "perfplus.button.cancel": "Cancel",
   "perfplus.button.reset": "Reset Defaults",
+  "perfplus.button.maxfps": "Apply Max FPS Preset",
+  "perfplus.button.maxfps.tooltip": "Applies aggressive client-side culling and particle limits for maximum FPS.",
   "perfplus.button.prev": "< Prev",
   "perfplus.button.next": "Next >",
   "perfplus.value.on": "ON",

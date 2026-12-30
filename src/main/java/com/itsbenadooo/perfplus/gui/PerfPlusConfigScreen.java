@@ -161,6 +161,10 @@ public final class PerfPlusConfigScreen extends Screen {
         addIntCycle(colLeft, y, rowW, rowH, "perfplus.option.maxAmbientParticlesPerSecond",
                 "perfplus.value.persec", draft.maxAmbientParticlesPerSecond, PARTICLE_CAP_STEPS,
                 v -> draft.maxAmbientParticlesPerSecond = v);
+        this.addDrawableChild(ButtonWidget.builder(Text.translatable("perfplus.button.maxfps"), b -> {
+            copyInto(PerfPlusConfig.maxFpsPreset(), this.draft);
+            this.init();
+        }).dimensions(colRight, y, rowW, rowH).tooltip(Tooltip.of(Text.translatable("perfplus.button.maxfps.tooltip"))).build());
     }
 
     private void initBugFixesTab(int centerX) {

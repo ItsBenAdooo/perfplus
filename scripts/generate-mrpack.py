@@ -49,7 +49,7 @@ def resolve_modrinth_file(slug: str, mc_version: str, loader: str) -> dict | Non
         },
         "env": {
             "client": "required",
-            "server": "optional",
+            "server": "unsupported",
         },
         "downloads": [primary["url"]],
         "fileSize": primary["size"],
@@ -84,6 +84,7 @@ def build_index(stack: dict, include_optional: bool, resolve: bool) -> dict:
                 "role": mod["role"],
                 "perfplusOverlap": bool(mod.get("perfplusOverlap", False)),
                 "recommended": bool(mod.get("recommended", True)),
+                "clientOnly": True,
                 "modrinthUrl": f"https://modrinth.com/mod/{mod['slug']}",
             })
 

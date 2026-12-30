@@ -65,6 +65,17 @@ class PerfPlusConfigTest {
     }
 
     @Test
+    void maxFpsPresetAppliesAggressiveClientLimits() {
+        PerfPlusConfig max = PerfPlusConfig.maxFpsPreset();
+        assertEquals(24.0, max.maxParticleDistance);
+        assertEquals(0.25f, max.ambientParticleRate);
+        assertEquals(60, max.maxAmbientParticlesPerSecond);
+        assertEquals(16.0, max.maxEntityShadowDistance);
+        assertEquals(24.0, max.maxEntityLabelDistance);
+        assertEquals(32.0, max.maxBlockEntityDistance);
+    }
+
+    @Test
     void blankNullPartialAndCorruptJsonFallbackSafely() {
         PerfPlusConfig blank = PerfPlusConfig.fromJson("   ");
         assertTrue(blank.dynamicFpsEnabled);

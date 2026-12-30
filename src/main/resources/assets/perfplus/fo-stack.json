@@ -134,6 +134,16 @@
       "recommended": false
     },
     {
+      "id": "badoptimizations",
+      "aliases": [],
+      "name": "BadOptimizations",
+      "slug": "badoptimizations",
+      "category": "rendering",
+      "role": "Client-side lightmap, sky, and tick micro-optimizations",
+      "perfplusOverlap": false,
+      "recommended": true
+    },
+    {
       "id": "modmenu",
       "aliases": [],
       "name": "Mod Menu",

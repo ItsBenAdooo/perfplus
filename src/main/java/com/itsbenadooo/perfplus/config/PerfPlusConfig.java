@@ -99,6 +99,32 @@ public final class PerfPlusConfig {
         return copy;
     }
 
+    /**
+     * Aggressive client-side preset tuned for maximum FPS on low/mid-end devices.
+     */
+    public static PerfPlusConfig maxFpsPreset() {
+        PerfPlusConfig cfg = new PerfPlusConfig();
+        cfg.dynamicFpsEnabled = true;
+        cfg.unfocusedFpsLimit = 5;
+        cfg.minimizedFpsLimit = 1;
+        cfg.idleMenuFpsLimit = 30;
+        cfg.unfocusedVolumeMultiplier = 0.25f;
+        cfg.minimizedMute = true;
+        cfg.particleOptimizationEnabled = true;
+        cfg.maxParticleDistance = 24.0;
+        cfg.reduceParticlesWhenUnfocused = true;
+        cfg.ambientParticleRate = 0.25f;
+        cfg.maxAmbientParticlesPerSecond = 60;
+        cfg.shadowCullingEnabled = true;
+        cfg.maxEntityShadowDistance = 16.0;
+        cfg.entityLabelCullingEnabled = true;
+        cfg.maxEntityLabelDistance = 24.0;
+        cfg.blockEntityCullingEnabled = true;
+        cfg.maxBlockEntityDistance = 32.0;
+        cfg.sanitize();
+        return cfg;
+    }
+
     public static PerfPlusConfig fromJson(String json) {
         if (json == null || json.isBlank()) {
             return new PerfPlusConfig();
