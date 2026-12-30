@@ -82,7 +82,8 @@ public abstract class ParticleManagerMixin {
     @Inject(
             method = "addBlockBreakingParticles(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/math/Direction;)V",
             at = @At("HEAD"),
-            cancellable = true
+            cancellable = true,
+            require = 0
     )
     private void perfplus$suppressSpectatorBreakingParticles(BlockPos pos, Direction direction, CallbackInfo ci) {
         if (shouldSuppressSpectatorBreakFx()) {
