@@ -6,13 +6,12 @@ import com.itsbenadooo.perfplus.util.PerfPlusRuntime;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleManager;
-import net.minecraft.client.render.Camera;
+import net.minecraft.entity.Entity;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -88,15 +87,12 @@ public abstract class ParticleManagerMixin {
     }
 
     private static double perfplus$squaredDistanceFromCamera(MinecraftClient client, double x, double y, double z) {
-        if (client.gameRenderer != null) {
-            Camera camera = client.gameRenderer.getCamera();
-            if (camera != null && camera.isReady()) {
-                Vec3d camPos = camera.getPos();
-                double dx = x - camPos.x;
-                double dy = y - camPos.y;
-                double dz = z - camPos.z;
-                return dx * dx + dy * dy + dz * dz;
-            }
+        Entity cameraEntity = client.getCameraEntity();
+        if (cameraEntity != null) {
+            double dx = x - cameraEntity.getX();
+            double dy = y - cameraEntity.getEyeY();
+            double dz = z - cameraEntity.getZ();
+            return dx * dx + dy * dy + dz * dz;
         }
         if (client.player != null) {
             return client.player.squaredDistanceTo(x, y, z);
