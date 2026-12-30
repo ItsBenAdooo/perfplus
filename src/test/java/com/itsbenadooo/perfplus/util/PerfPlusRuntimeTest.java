@@ -142,7 +142,8 @@ class PerfPlusRuntimeTest {
         assertEquals(24.0, PerfPlusRuntime.effectiveDistance(48.0, true));
         assertEquals(48.0, PerfPlusRuntime.effectiveDistance(48.0, false));
 
-        // After 500 ms window expires on next frame, full distance resumes
+        // Normal 10 ms frame after the 500 ms window expires clears the smoothing flag
+        PerfPlusRuntime.recordFrameNanos(t0 + 520_000_000L, true, false, false);
         PerfPlusRuntime.recordFrameNanos(t0 + 530_000_000L, true, false, false);
         assertFalse(PerfPlusRuntime.isFrameSpikeActive(true));
         assertEquals(48.0, PerfPlusRuntime.effectiveDistance(48.0, true));
