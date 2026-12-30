@@ -166,6 +166,10 @@ public final class PerfPlusConfigScreen extends Screen {
                 v -> draft.maxBlockEntityDistance = v);
         y += stepY;
 
+        addToggle(colLeft, y, rowW, rowH, "perfplus.option.adaptiveFrameSmoothing",
+                draft.adaptiveFrameSmoothing, v -> draft.adaptiveFrameSmoothing = v);
+        y += stepY;
+
         addIntCycle(colLeft, y, rowW, rowH, "perfplus.option.maxAmbientParticlesPerSecond",
                 "perfplus.value.persec", draft.maxAmbientParticlesPerSecond, PARTICLE_CAP_STEPS,
                 v -> draft.maxAmbientParticlesPerSecond = v);
@@ -476,6 +480,7 @@ public final class PerfPlusConfigScreen extends Screen {
         dst.maxEntityLabelDistance = src.maxEntityLabelDistance;
         dst.blockEntityCullingEnabled = src.blockEntityCullingEnabled;
         dst.maxBlockEntityDistance = src.maxBlockEntityDistance;
+        dst.adaptiveFrameSmoothing = src.adaptiveFrameSmoothing;
         dst.fixSpectatorBlockBreakEffects = src.fixSpectatorBlockBreakEffects;
         dst.fixLinuxChatKeyLeak = src.fixLinuxChatKeyLeak;
         dst.fixUnfocusedVolumeLeak = src.fixUnfocusedVolumeLeak;

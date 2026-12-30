@@ -2,6 +2,7 @@ package com.itsbenadooo.perfplus.util;
 
 import java.util.Locale;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Pure-Java runtime helpers shared by Mixins and unit tests.
@@ -53,9 +54,12 @@ public final class PerfPlusRuntime {
     private static volatile boolean debugifyLoaded = false;
     private static volatile long chatOpenedAtNanos = 0L;
     private static volatile boolean chatFirstCharGuarded = false;
-    private static final Object PARTICLE_WINDOW_LOCK = new Object();
-    private static long particleWindowStartNanos = 0L;
-    private static int particleWindowCount = 0;
+    private static final long FRAME_SPIKE_THRESHOLD_NANOS = 25_000_000L; // 25 ms (<40 FPS)
+    private static final long FRAME_SPIKE_HOLD_NANOS = 500_000_000L; // 500 ms recovery window
+    private static volatile long lastFrameNanos = 0L;
+    private static volatile long frameSpikeUntilNanos = 0L;
+    private static volatile long particleWindowStartNanos = 0L;
+    private static final AtomicInteger PARTICLE_WINDOW_COUNT = new AtomicInteger(0);
 
     private PerfPlusRuntime() {
     }
@@ -238,25 +242,52 @@ public final class PerfPlusRuntime {
             return true;
         }
         int cap = clampInt(maxPerSecond, 10, 10000);
-        synchronized (PARTICLE_WINDOW_LOCK) {
-            long elapsed = nowNanos - particleWindowStartNanos;
-            if (particleWindowStartNanos == 0L || elapsed < 0L || elapsed >= 1_000_000_000L) {
-                particleWindowStartNanos = nowNanos;
-                particleWindowCount = 1;
-                return true;
-            }
-            if (particleWindowCount >= cap) {
-                return false;
-            }
-            particleWindowCount++;
+        long start = particleWindowStartNanos;
+        long elapsed = nowNanos - start;
+        if (start == 0L || elapsed < 0L || elapsed >= 1_000_000_000L) {
+            particleWindowStartNanos = nowNanos;
+            PARTICLE_WINDOW_COUNT.set(1);
             return true;
         }
+        return PARTICLE_WINDOW_COUNT.incrementAndGet() <= cap;
     }
 
     public static void resetParticleBudget() {
-        synchronized (PARTICLE_WINDOW_LOCK) {
-            particleWindowStartNanos = 0L;
-            particleWindowCount = 0;
+        particleWindowStartNanos = 0L;
+        PARTICLE_WINDOW_COUNT.set(0);
+    }
+
+    /**
+     * Tracks focused in-game frame durations and activates a brief smoothing window
+     * when a frame exceeds 25 ms (&lt;40 FPS) to help recover from stutters.
+     */
+    public static void recordFrameNanos(long nowNanos, boolean focused, boolean minimized, boolean onMenuScreen) {
+        if (!focused || minimized || onMenuScreen) {
+            lastFrameNanos = 0L;
+            frameSpikeUntilNanos = 0L;
+            return;
         }
+        long prev = lastFrameNanos;
+        lastFrameNanos = nowNanos;
+        if (prev != 0L && (nowNanos - prev) > FRAME_SPIKE_THRESHOLD_NANOS) {
+            frameSpikeUntilNanos = nowNanos + FRAME_SPIKE_HOLD_NANOS;
+        }
+    }
+
+    public static boolean isFrameSpikeActive(boolean adaptiveEnabled, long nowNanos) {
+        if (!adaptiveEnabled) {
+            return false;
+        }
+        long until = frameSpikeUntilNanos;
+        return until != 0L && nowNanos <= until;
+    }
+
+    public static double effectiveDistance(double baseDistance, boolean adaptiveEnabled, long nowNanos) {
+        return isFrameSpikeActive(adaptiveEnabled, nowNanos) ? baseDistance * 0.5 : baseDistance;
+    }
+
+    public static void resetFrameSpikeState() {
+        lastFrameNanos = 0L;
+        frameSpikeUntilNanos = 0L;
     }
 }

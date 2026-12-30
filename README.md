@@ -47,6 +47,7 @@ Settings are stored at `config/perfplus.json`, sanitized/clamped on load and sav
 | `maxEntityLabelDistance` | `40.0` | `8.0..128.0` | Max distance (blocks) from camera to render entity nameplates. |
 | `blockEntityCullingEnabled` | `true` | `boolean` | Enables distant block entity culling (chests, signs, banners; beacons excluded). |
 | `maxBlockEntityDistance` | `48.0` | `16.0..128.0` | Max distance (blocks) from camera to render non-beacon block entities. |
+| `adaptiveFrameSmoothing` | `true` | `boolean` | Temporarily tightens cosmetic culling during frame spikes (`>25 ms`) to smooth frame drops. |
 | `fixSpectatorBlockBreakEffects` | `true` | `boolean` | Suppresses local Spectator block-breaking particles (MC-46766). |
 | `fixLinuxChatKeyLeak` | `true` | `boolean` | Suppresses initial Linux GLFW chat/command trigger key leak (MC-122477). |
 | `fixUnfocusedVolumeLeak` | `true` | `boolean` | Enables unfocused/minimized transient volume scaling in `SoundSystem` (active sounds included). |

@@ -8,16 +8,20 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleManager;
 import net.minecraft.entity.Entity;
 import net.minecraft.particle.ParticleEffect;
+import net.minecraft.particle.ParticleType;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
@@ -28,6 +32,9 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 @Mixin(ParticleManager.class)
 public abstract class ParticleManagerMixin {
+    @Unique
+    private static final Map<ParticleType<?>, Boolean> PERFPLUS_AMBIENT_CACHE = new ConcurrentHashMap<>();
+
     @Inject(
             method = "addParticle(Lnet/minecraft/particle/ParticleEffect;DDDDDD)Lnet/minecraft/client/particle/Particle;",
             at = @At("HEAD"),
@@ -50,8 +57,14 @@ public abstract class ParticleManagerMixin {
         if (!cfg.particleOptimizationEnabled) {
             return;
         }
-        Identifier id = Registries.PARTICLE_TYPE.getId(parameters.getType());
-        if (id == null || !PerfPlusRuntime.isAmbientParticle(id.getNamespace(), id.getPath())) {
+        ParticleType<?> type = parameters.getType();
+        Boolean isAmbient = PERFPLUS_AMBIENT_CACHE.get(type);
+        if (isAmbient == null) {
+            Identifier id = Registries.PARTICLE_TYPE.getId(type);
+            isAmbient = id != null && PerfPlusRuntime.isAmbientParticle(id.getNamespace(), id.getPath());
+            PERFPLUS_AMBIENT_CACHE.putIfAbsent(type, isAmbient);
+        }
+        if (!isAmbient) {
             return;
         }
         MinecraftClient client = MinecraftClient.getInstance();
@@ -62,19 +75,24 @@ public abstract class ParticleManagerMixin {
             cir.setReturnValue(null);
             return;
         }
+        long now = System.nanoTime();
+        double maxDist = PerfPlusRuntime.effectiveDistance(cfg.maxParticleDistance, cfg.adaptiveFrameSmoothing, now);
         double distSq = perfplus$squaredDistanceFromCamera(client, x, y, z);
-        if (distSq >= 0.0 && PerfPlusRuntime.isBeyondDistance(distSq, cfg.maxParticleDistance)) {
+        if (distSq >= 0.0 && PerfPlusRuntime.isBeyondDistance(distSq, maxDist)) {
             cir.setReturnValue(null);
             return;
         }
-        if (cfg.ambientParticleRate < 1.0f) {
+        float effectiveRate = PerfPlusRuntime.isFrameSpikeActive(cfg.adaptiveFrameSmoothing, now)
+                ? cfg.ambientParticleRate * 0.25f
+                : cfg.ambientParticleRate;
+        if (effectiveRate < 1.0f) {
             float sample = ThreadLocalRandom.current().nextFloat();
-            if (!PerfPlusRuntime.shouldAllowByRate(cfg.ambientParticleRate, sample)) {
+            if (!PerfPlusRuntime.shouldAllowByRate(effectiveRate, sample)) {
                 cir.setReturnValue(null);
                 return;
             }
         }
-        if (!PerfPlusRuntime.tryAcquireParticleBudget(System.nanoTime(), cfg.maxAmbientParticlesPerSecond)) {
+        if (!PerfPlusRuntime.tryAcquireParticleBudget(now, cfg.maxAmbientParticlesPerSecond)) {
             cir.setReturnValue(null);
         }
     }

@@ -57,7 +57,12 @@ public abstract class BlockEntityRenderDispatcherMixin {
         double dy = (pos.getY() + 0.5) - cam.getEyeY();
         double dz = (pos.getZ() + 0.5) - cam.getZ();
         double distSq = dx * dx + dy * dy + dz * dz;
-        if (PerfPlusRuntime.isBeyondDistance(distSq, cfg.maxBlockEntityDistance)) {
+        double maxDist = PerfPlusRuntime.effectiveDistance(
+                cfg.maxBlockEntityDistance,
+                cfg.adaptiveFrameSmoothing,
+                System.nanoTime()
+        );
+        if (PerfPlusRuntime.isBeyondDistance(distSq, maxDist)) {
             cir.setReturnValue(null);
         }
     }

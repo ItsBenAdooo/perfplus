@@ -54,6 +54,8 @@
   "perfplus.option.blockEntityCullingEnabled.tooltip": "Skips rendering distant block entities (chests, signs, banners, skulls, beds). Beacons always stay visible.",
   "perfplus.option.maxBlockEntityDistance": "Max Block Entity Dist.",
   "perfplus.option.maxBlockEntityDistance.tooltip": "Block entities farther than this distance from the camera are skipped (beacons excluded).",
+  "perfplus.option.adaptiveFrameSmoothing": "Frame-Drop Smoothing",
+  "perfplus.option.adaptiveFrameSmoothing.tooltip": "Temporarily tightens particle, shadow, nameplate, and block-entity culling when a frame spike (>25 ms) is detected to smooth 1% lows.",
 
   "perfplus.option.fixSpectatorBlockBreakEffects": "Spectator Break FX Fix (MC-46766)",
   "perfplus.option.fixSpectatorBlockBreakEffects.tooltip": "Suppresses local client block-breaking particles while in Spectator mode without hiding other players' world break debris. Auto-yields if Debugify is installed.",

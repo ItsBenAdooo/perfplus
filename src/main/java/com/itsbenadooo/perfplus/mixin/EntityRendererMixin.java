@@ -30,7 +30,12 @@ public abstract class EntityRendererMixin<T extends Entity, S extends EntityRend
         if (cir.getReturnValueF() <= 0.0f) {
             return;
         }
-        if (PerfPlusRuntime.isBeyondDistance(state.squaredDistanceToCamera, cfg.maxEntityShadowDistance)) {
+        double maxDist = PerfPlusRuntime.effectiveDistance(
+                cfg.maxEntityShadowDistance,
+                cfg.adaptiveFrameSmoothing,
+                System.nanoTime()
+        );
+        if (PerfPlusRuntime.isBeyondDistance(state.squaredDistanceToCamera, maxDist)) {
             cir.setReturnValue(0.0f);
         }
     }
@@ -46,7 +51,12 @@ public abstract class EntityRendererMixin<T extends Entity, S extends EntityRend
         if (!cfg.entityLabelCullingEnabled) {
             return;
         }
-        if (PerfPlusRuntime.isBeyondDistance(squaredDistanceToCamera, cfg.maxEntityLabelDistance)) {
+        double maxDist = PerfPlusRuntime.effectiveDistance(
+                cfg.maxEntityLabelDistance,
+                cfg.adaptiveFrameSmoothing,
+                System.nanoTime()
+        );
+        if (PerfPlusRuntime.isBeyondDistance(squaredDistanceToCamera, maxDist)) {
             cir.setReturnValue(false);
         }
     }

@@ -13,6 +13,7 @@ class PerfPlusRuntimeTest {
         PerfPlusRuntime.updateCompanionState(false, false);
         PerfPlusRuntime.resetChatScreenGuard();
         PerfPlusRuntime.resetParticleBudget();
+        PerfPlusRuntime.resetFrameSpikeState();
     }
 
     @Test
@@ -122,5 +123,23 @@ class PerfPlusRuntimeTest {
         assertFalse(PerfPlusRuntime.tryAcquireParticleBudget(t0 + 500_000_000L, 10));
         // Next 1-second window resets cleanly
         assertTrue(PerfPlusRuntime.tryAcquireParticleBudget(t0 + 1_000_000_001L, 10));
+    }
+
+    @Test
+    void adaptiveFrameSmoothingDetectsSpikesAndHalvesDistancesTemporarily() {
+        long t0 = 10_000_000_000L;
+        PerfPlusRuntime.recordFrameNanos(t0, true, false, false);
+        assertFalse(PerfPlusRuntime.isFrameSpikeActive(true, t0));
+        assertEquals(48.0, PerfPlusRuntime.effectiveDistance(48.0, true, t0));
+
+        // 40 ms frame spike (>25 ms) triggers 500 ms smoothing window
+        PerfPlusRuntime.recordFrameNanos(t0 + 40_000_000L, true, false, false);
+        assertTrue(PerfPlusRuntime.isFrameSpikeActive(true, t0 + 100_000_000L));
+        assertEquals(24.0, PerfPlusRuntime.effectiveDistance(48.0, true, t0 + 100_000_000L));
+        assertEquals(48.0, PerfPlusRuntime.effectiveDistance(48.0, false, t0 + 100_000_000L));
+
+        // After 500 ms window expires, full distance resumes
+        assertFalse(PerfPlusRuntime.isFrameSpikeActive(true, t0 + 600_000_000L));
+        assertEquals(48.0, PerfPlusRuntime.effectiveDistance(48.0, true, t0 + 600_000_000L));
     }
 }

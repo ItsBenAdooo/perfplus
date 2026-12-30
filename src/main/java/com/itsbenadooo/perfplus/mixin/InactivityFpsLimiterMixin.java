@@ -22,9 +22,6 @@ public abstract class InactivityFpsLimiterMixin {
     @Inject(method = "update", at = @At("RETURN"), cancellable = true)
     private void perfplus$applyDynamicFpsCap(CallbackInfoReturnable<Integer> cir) {
         PerfPlusConfig cfg = PerfPlusClient.getConfig();
-        if (!cfg.dynamicFpsEnabled || PerfPlusRuntime.shouldYieldDynamicFps(cfg.respectCompanionMods)) {
-            return;
-        }
         MinecraftClient client = MinecraftClient.getInstance();
         if (client == null) {
             return;
@@ -38,6 +35,14 @@ public abstract class InactivityFpsLimiterMixin {
         boolean minimized = window.isMinimized();
         boolean onMenuScreen = client.currentScreen instanceof TitleScreen
                 || client.currentScreen instanceof GameMenuScreen;
+
+        if (cfg.adaptiveFrameSmoothing) {
+            PerfPlusRuntime.recordFrameNanos(System.nanoTime(), focused, minimized, onMenuScreen);
+        }
+
+        if (!cfg.dynamicFpsEnabled || PerfPlusRuntime.shouldYieldDynamicFps(cfg.respectCompanionMods)) {
+            return;
+        }
 
         int original = cir.getReturnValueI();
         int effective = PerfPlusRuntime.computeEffectiveFpsLimit(

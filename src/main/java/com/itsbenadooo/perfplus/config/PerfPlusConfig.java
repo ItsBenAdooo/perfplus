@@ -49,6 +49,9 @@ public final class PerfPlusConfig {
     public boolean blockEntityCullingEnabled = true;
     public double maxBlockEntityDistance = 48.0;
 
+    // Adaptive frame-drop smoothing during frame spikes
+    public boolean adaptiveFrameSmoothing = true;
+
     // Safe, vanilla-parity client bugfixes
     public boolean fixSpectatorBlockBreakEffects = true;
     public boolean fixLinuxChatKeyLeak = true;
@@ -91,6 +94,7 @@ public final class PerfPlusConfig {
         copy.maxEntityLabelDistance = this.maxEntityLabelDistance;
         copy.blockEntityCullingEnabled = this.blockEntityCullingEnabled;
         copy.maxBlockEntityDistance = this.maxBlockEntityDistance;
+        copy.adaptiveFrameSmoothing = this.adaptiveFrameSmoothing;
         copy.fixSpectatorBlockBreakEffects = this.fixSpectatorBlockBreakEffects;
         copy.fixLinuxChatKeyLeak = this.fixLinuxChatKeyLeak;
         copy.fixUnfocusedVolumeLeak = this.fixUnfocusedVolumeLeak;
@@ -121,6 +125,7 @@ public final class PerfPlusConfig {
         cfg.maxEntityLabelDistance = 24.0;
         cfg.blockEntityCullingEnabled = true;
         cfg.maxBlockEntityDistance = 32.0;
+        cfg.adaptiveFrameSmoothing = true;
         cfg.sanitize();
         return cfg;
     }
