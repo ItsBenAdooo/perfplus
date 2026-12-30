@@ -1,35 +1,37 @@
-name: Build Mod
+name: Build PerfPlus
 
 on:
   push:
-    branches: [ "main", "master" ]
+    branches: [ "main", "main1" ]
   pull_request:
-    branches: [ "main", "master" ]
+    branches: [ "main", "main1" ]
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
-          java-version: '21'
-          distribution: 'temurin'
+          java-version: "21"
+          distribution: "temurin"
 
-      - name: Setup Gradle 8.12
-        uses: gradle/actions/setup-gradle@v3
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.12'
+          gradle-version: "9.2.0"
 
-      - name: Build with Gradle
+      - name: Run static checks
+        run: python3 tests/validate_project.py
+
+      - name: Build and test mod
         run: gradle build
 
-      - name: Upload Artifact
+      - name: Upload built JARs
         uses: actions/upload-artifact@v4
         with:
-          name: PerfPlus-Jar
-          path: build/libs/*.jar
+          name: perfplus-1.21.11-jars
+          path: |
+            build/libs/*.jar

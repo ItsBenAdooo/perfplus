@@ -1,0 +1,147 @@
+{
+  "pack": "Fabulously Optimized 12.x (Minecraft 1.21.11)",
+  "minecraft": "1.21.11",
+  "loader": "fabric",
+  "mods": [
+    {
+      "id": "sodium",
+      "aliases": [],
+      "name": "Sodium",
+      "slug": "sodium",
+      "category": "rendering",
+      "role": "Modern rendering engine replacement for major FPS gains",
+      "perfplusOverlap": false,
+      "recommended": true
+    },
+    {
+      "id": "lithium",
+      "aliases": [],
+      "name": "Lithium",
+      "slug": "lithium",
+      "category": "engine",
+      "role": "Game physics, mob AI, and chunk logic optimizations",
+      "perfplusOverlap": false,
+      "recommended": true
+    },
+    {
+      "id": "ferritecore",
+      "aliases": [],
+      "name": "FerriteCore",
+      "slug": "ferrite-core",
+      "category": "memory",
+      "role": "Reduces Minecraft RAM consumption and object allocations",
+      "perfplusOverlap": false,
+      "recommended": true
+    },
+    {
+      "id": "modernfix",
+      "aliases": ["modernfix-mvus"],
+      "name": "ModernFix-mVUS",
+      "slug": "modernfix-mvus",
+      "category": "engine",
+      "role": "Startup time, memory, and engine bottleneck improvements",
+      "perfplusOverlap": false,
+      "recommended": true
+    },
+    {
+      "id": "immediatelyfast",
+      "aliases": [],
+      "name": "ImmediatelyFast",
+      "slug": "immediatelyfast",
+      "category": "rendering",
+      "role": "Immediate-mode GUI, text, and HUD rendering optimization",
+      "perfplusOverlap": false,
+      "recommended": true
+    },
+    {
+      "id": "entityculling",
+      "aliases": [],
+      "name": "Entity Culling",
+      "slug": "entityculling",
+      "category": "culling",
+      "role": "Async path-traced culling for hidden entities and block entities",
+      "perfplusOverlap": false,
+      "recommended": true
+    },
+    {
+      "id": "moreculling",
+      "aliases": [],
+      "name": "More Culling",
+      "slug": "moreculling",
+      "category": "culling",
+      "role": "Additional blockstate and model face culling",
+      "perfplusOverlap": false,
+      "recommended": true
+    },
+    {
+      "id": "dynamic_fps",
+      "aliases": [],
+      "name": "Dynamic FPS",
+      "slug": "dynamic-fps",
+      "category": "throttling",
+      "role": "Background, minimized, and idle FPS/audio throttling",
+      "perfplusOverlap": true,
+      "recommended": true
+    },
+    {
+      "id": "debugify",
+      "aliases": [],
+      "name": "Debugify",
+      "slug": "debugify",
+      "category": "bugfixes",
+      "role": "Curated Mojang bug tracker fixes for Minecraft",
+      "perfplusOverlap": true,
+      "recommended": true
+    },
+    {
+      "id": "fastquit",
+      "aliases": [],
+      "name": "FastQuit",
+      "slug": "fastquit",
+      "category": "engine",
+      "role": "Saves singleplayer worlds asynchronously in the background",
+      "perfplusOverlap": false,
+      "recommended": true
+    },
+    {
+      "id": "ixeris",
+      "aliases": [],
+      "name": "Ixeris",
+      "slug": "ixeris",
+      "category": "engine",
+      "role": "Offloads GLFW event polling off the render thread",
+      "perfplusOverlap": false,
+      "recommended": true
+    },
+    {
+      "id": "language-reload",
+      "aliases": [],
+      "name": "Language Reload",
+      "slug": "language-reload",
+      "category": "qol",
+      "role": "Faster language switching without full resource reloads",
+      "perfplusOverlap": false,
+      "recommended": false
+    },
+    {
+      "id": "iris",
+      "aliases": [],
+      "name": "Iris Shaders",
+      "slug": "iris",
+      "category": "rendering",
+      "role": "Sodium-compatible shader pipeline",
+      "perfplusOverlap": false,
+      "recommended": false
+    },
+    {
+      "id": "modmenu",
+      "aliases": [],
+      "name": "Mod Menu",
+      "slug": "modmenu",
+      "category": "config",
+      "role": "In-game mod list and config screen launcher",
+      "perfplusOverlap": false,
+      "recommended": true
+    }
+  ]
+}

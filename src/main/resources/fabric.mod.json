@@ -3,28 +3,47 @@
   "id": "perfplus",
   "version": "${version}",
   "name": "PerfPlus",
-  "description": "Entity Culling ve Performans Optimizasyon Modu",
+  "description": "Server-safe, non-bannable Minecraft 1.21.11 Fabric performance optimizations, safe client bugfixes, Mod Menu configuration, and Fabulously Optimized companion stack integration.",
   "authors": [
-    "Developer"
+    "ItsBenAdooo"
   ],
-  "contact": {},
+  "contact": {
+    "sources": "https://github.com/ItsBenAdooo/perfplus"
+  },
   "license": "MIT",
   "icon": "assets/perfplus/icon.png",
-  "environment": "*",
+  "environment": "client",
   "entrypoints": {
-    "main": [
-      "com.example.perfplus.PerfPlus"
+    "client": [
+      "com.itsbenadooo.perfplus.PerfPlusClient"
     ],
     "modmenu": [
-      "com.example.perfplus.config.ModMenuIntegration"
+      "com.itsbenadooo.perfplus.gui.ModMenuIntegration"
     ]
   },
   "mixins": [
     "perfplus.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.16.5",
-    "minecraft": ">=1.21.11",
-    "java": ">=21"
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": ">=17.0.0",
+    "sodium": "*",
+    "lithium": "*",
+    "ferritecore": "*",
+    "modernfix": "*",
+    "immediatelyfast": "*",
+    "entityculling": "*",
+    "moreculling": "*",
+    "dynamic_fps": "*",
+    "debugify": "*",
+    "fastquit": "*",
+    "ixeris": "*",
+    "language-reload": "*",
+    "iris": "*"
   }
 }

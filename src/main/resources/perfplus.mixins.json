@@ -1,10 +1,14 @@
 {
   "required": true,
   "minVersion": "0.8",
-  "package": "com.example.perfplus.mixin",
+  "package": "com.itsbenadooo.perfplus.mixin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "EntityRenderCullingMixin"
+    "InactivityFpsLimiterMixin",
+    "EntityRendererMixin",
+    "ParticleManagerMixin",
+    "SoundSystemMixin",
+    "TextFieldWidgetMixin"
   ],
   "injectors": {
     "defaultRequire": 1

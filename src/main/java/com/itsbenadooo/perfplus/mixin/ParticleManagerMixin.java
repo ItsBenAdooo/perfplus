@@ -1,0 +1,115 @@
+package com.itsbenadooo.perfplus.mixin;
+
+import com.itsbenadooo.perfplus.PerfPlusClient;
+import com.itsbenadooo.perfplus.config.PerfPlusConfig;
+import com.itsbenadooo.perfplus.util.PerfPlusRuntime;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.particle.Particle;
+import net.minecraft.client.particle.ParticleManager;
+import net.minecraft.client.render.Camera;
+import net.minecraft.particle.ParticleEffect;
+import net.minecraft.registry.Registries;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.util.concurrent.ThreadLocalRandom;
+
+/**
+ * Purely cosmetic client-side ambient particle budgeting plus safe local spectator
+ * block-breaking particle suppression (MC-46766 scope). Leaves gameplay-critical
+ * particles and other players' world break debris (world event 2001) intact.
+ * Auto-yields the spectator fix if Debugify is loaded.
+ */
+@Mixin(ParticleManager.class)
+public abstract class ParticleManagerMixin {
+    @Inject(
+            method = "addParticle(Lnet/minecraft/particle/ParticleEffect;DDDDDD)Lnet/minecraft/client/particle/Particle;",
+            at = @At("HEAD"),
+            cancellable = true
+    )
+    private void perfplus$budgetCosmeticParticle(
+            ParticleEffect parameters,
+            double x,
+            double y,
+            double z,
+            double velocityX,
+            double velocityY,
+            double velocityZ,
+            CallbackInfoReturnable<Particle> cir
+    ) {
+        if (parameters == null) {
+            return;
+        }
+        PerfPlusConfig cfg = PerfPlusClient.getConfig();
+        if (!cfg.particleOptimizationEnabled) {
+            return;
+        }
+        Identifier id = Registries.PARTICLE_TYPE.getId(parameters.getType());
+        if (id == null || !PerfPlusRuntime.isAmbientParticle(id.getNamespace(), id.getPath())) {
+            return;
+        }
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client == null) {
+            return;
+        }
+        if (cfg.reduceParticlesWhenUnfocused && !client.isWindowFocused()) {
+            cir.setReturnValue(null);
+            return;
+        }
+        double distSq = perfplus$squaredDistanceFromCamera(client, x, y, z);
+        if (distSq >= 0.0 && PerfPlusRuntime.isBeyondDistance(distSq, cfg.maxParticleDistance)) {
+            cir.setReturnValue(null);
+            return;
+        }
+        if (cfg.ambientParticleRate < 1.0f) {
+            float sample = ThreadLocalRandom.current().nextFloat();
+            if (!PerfPlusRuntime.shouldAllowByRate(cfg.ambientParticleRate, sample)) {
+                cir.setReturnValue(null);
+            }
+        }
+    }
+
+    @Inject(
+            method = "addBlockBreakingParticles(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/util/math/Direction;)V",
+            at = @At("HEAD"),
+            cancellable = true
+    )
+    private void perfplus$suppressSpectatorBreakingParticles(BlockPos pos, Direction direction, CallbackInfo ci) {
+        if (shouldSuppressSpectatorBreakFx()) {
+            ci.cancel();
+        }
+    }
+
+    private static double perfplus$squaredDistanceFromCamera(MinecraftClient client, double x, double y, double z) {
+        if (client.gameRenderer != null) {
+            Camera camera = client.gameRenderer.getCamera();
+            if (camera != null && camera.isReady()) {
+                Vec3d camPos = camera.getPos();
+                double dx = x - camPos.x;
+                double dy = y - camPos.y;
+                double dz = z - camPos.z;
+                return dx * dx + dy * dy + dz * dz;
+            }
+        }
+        if (client.player != null) {
+            return client.player.squaredDistanceTo(x, y, z);
+        }
+        return -1.0;
+    }
+
+    private static boolean shouldSuppressSpectatorBreakFx() {
+        PerfPlusConfig cfg = PerfPlusClient.getConfig();
+        if (!cfg.fixSpectatorBlockBreakEffects || PerfPlusRuntime.shouldYieldBugfixes(cfg.respectCompanionMods)) {
+            return false;
+        }
+        MinecraftClient client = MinecraftClient.getInstance();
+        return client != null && client.player != null && client.player.isSpectator();
+    }
+}
