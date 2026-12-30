@@ -10,6 +10,7 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -27,11 +28,15 @@ public final class PerfPlusConfigScreen extends Screen {
     private static final double[] LABEL_DIST_STEPS = {16.0, 24.0, 32.0, 40.0, 64.0, 96.0, 128.0};
     private static final double[] BLOCK_ENTITY_DIST_STEPS = {24.0, 32.0, 48.0, 64.0, 96.0, 128.0};
     private static final int FO_PAGE_SIZE = 7;
+    private static final int CONTENT_TOP = 54;
 
     private final Screen parent;
     private final PerfPlusConfig draft;
+    private final List<ScrollEntry> scrollEntries = new ArrayList<>();
     private Tab activeTab = Tab.PERFORMANCE;
     private int foPage = 0;
+    private int scrollY = 0;
+    private int maxScrollY = 0;
 
     public PerfPlusConfigScreen(Screen parent) {
         super(Text.translatable("perfplus.title"));
@@ -42,6 +47,8 @@ public final class PerfPlusConfigScreen extends Screen {
     @Override
     protected void init() {
         this.clearChildren();
+        this.scrollEntries.clear();
+        this.maxScrollY = 0;
 
         int centerX = this.width / 2;
         int tabY = 30;
@@ -73,6 +80,7 @@ public final class PerfPlusConfigScreen extends Screen {
             case BUGFIXES -> initBugFixesTab(centerX);
             case FO_STACK -> initFoStackTab(centerX);
         }
+        updateScrollLayout();
 
         int footerY = this.height - 28;
         int footerGap = 6;
@@ -161,18 +169,20 @@ public final class PerfPlusConfigScreen extends Screen {
         addIntCycle(colLeft, y, rowW, rowH, "perfplus.option.maxAmbientParticlesPerSecond",
                 "perfplus.value.persec", draft.maxAmbientParticlesPerSecond, PARTICLE_CAP_STEPS,
                 v -> draft.maxAmbientParticlesPerSecond = v);
-        this.addDrawableChild(ButtonWidget.builder(Text.translatable("perfplus.button.maxfps"), b -> {
+        ButtonWidget maxFpsBtn = ButtonWidget.builder(Text.translatable("perfplus.button.maxfps"), b -> {
             copyInto(PerfPlusConfig.maxFpsPreset(), this.draft);
             this.init();
-        }).dimensions(colRight, y, rowW, rowH).tooltip(Tooltip.of(Text.translatable("perfplus.button.maxfps.tooltip"))).build());
+        }).dimensions(colRight, y, rowW, rowH).tooltip(Tooltip.of(Text.translatable("perfplus.button.maxfps.tooltip"))).build();
+        addScrollableWidget(maxFpsBtn, y);
+        finishScrollContent(y + rowH);
     }
 
     private void initBugFixesTab(int centerX) {
         int w = Math.min(300, Math.max(160, this.width - 24));
         int x = centerX - w / 2;
         int h = 20;
-        int y = 68;
-        int stepY = 26;
+        int y = 62;
+        int stepY = 24;
 
         addToggle(x, y, w, h, "perfplus.option.fixSpectatorBlockBreakEffects",
                 draft.fixSpectatorBlockBreakEffects, v -> draft.fixSpectatorBlockBreakEffects = v);
@@ -188,6 +198,7 @@ public final class PerfPlusConfigScreen extends Screen {
 
         addToggle(x, y, w, h, "perfplus.option.respectCompanionMods",
                 draft.respectCompanionMods, v -> draft.respectCompanionMods = v);
+        finishScrollContent(y + h);
     }
 
     private void initFoStackTab(int centerX) {
@@ -215,12 +226,31 @@ public final class PerfPlusConfigScreen extends Screen {
     }
 
     @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        if (this.maxScrollY > 0 && activeTab != Tab.FO_STACK) {
+            this.scrollY = Math.max(0, Math.min(this.maxScrollY, this.scrollY - (int) Math.round(verticalAmount * 16.0)));
+            updateScrollLayout();
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+    }
+
+    @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
         context.drawCenteredTextWithShadow(this.textRenderer, this.title, this.width / 2, 12, 0xFFFFFFFF);
 
         if (activeTab == Tab.FO_STACK) {
             renderFoStackRows(context);
+        } else if (this.maxScrollY > 0) {
+            int bottom = getContentBottom();
+            int trackH = Math.max(16, bottom - CONTENT_TOP);
+            int barX = this.width - 8;
+            context.fill(barX, CONTENT_TOP, barX + 4, bottom, 0x44000000);
+            int contentH = trackH + this.maxScrollY;
+            int thumbH = Math.max(16, (trackH * trackH) / Math.max(1, contentH));
+            int thumbY = CONTENT_TOP + ((trackH - thumbH) * this.scrollY) / Math.max(1, this.maxScrollY);
+            context.fill(barX, thumbY, barX + 4, thumbY + thumbH, 0xFF60A5FA);
         }
     }
 
@@ -305,7 +335,35 @@ public final class PerfPlusConfigScreen extends Screen {
 
     private void switchTab(Tab tab) {
         this.activeTab = tab;
+        this.scrollY = 0;
         this.init();
+    }
+
+    private int getContentBottom() {
+        return Math.max(CONTENT_TOP + 24, this.height - 34);
+    }
+
+    private void addScrollableWidget(ButtonWidget widget, int baseY) {
+        this.scrollEntries.add(new ScrollEntry(widget, baseY));
+        this.addDrawableChild(widget);
+    }
+
+    private void finishScrollContent(int contentBottomY) {
+        int availableBottom = getContentBottom();
+        this.maxScrollY = Math.max(0, contentBottomY + 4 - availableBottom);
+    }
+
+    private void updateScrollLayout() {
+        this.scrollY = Math.max(0, Math.min(this.maxScrollY, this.scrollY));
+        int bottom = getContentBottom();
+        for (ScrollEntry entry : this.scrollEntries) {
+            int y = entry.baseY() - this.scrollY;
+            ButtonWidget btn = entry.button();
+            btn.setY(y);
+            boolean inView = y >= CONTENT_TOP && (y + btn.getHeight()) <= bottom;
+            btn.visible = inView;
+            btn.active = inView;
+        }
     }
 
     private int getFoContentWidth() {
@@ -341,36 +399,36 @@ public final class PerfPlusConfigScreen extends Screen {
     private void addToggle(int x, int y, int w, int h, String key, boolean current, BoolSetter setter) {
         Text valueText = Text.translatable(current ? "perfplus.value.on" : "perfplus.value.off");
         Text label = Text.translatable(key).copy().append(": ").append(valueText);
-        this.addDrawableChild(ButtonWidget.builder(label, b -> {
+        addScrollableWidget(ButtonWidget.builder(label, b -> {
             setter.set(!current);
             this.init();
-        }).dimensions(x, y, w, h).tooltip(Tooltip.of(Text.translatable(key + ".tooltip"))).build());
+        }).dimensions(x, y, w, h).tooltip(Tooltip.of(Text.translatable(key + ".tooltip"))).build(), y);
     }
 
     private void addIntCycle(int x, int y, int w, int h, String key, String valueKey, int current, int[] steps, IntSetter setter) {
         Text label = Text.translatable(key).copy().append(": ").append(Text.translatable(valueKey, current));
-        this.addDrawableChild(ButtonWidget.builder(label, b -> {
+        addScrollableWidget(ButtonWidget.builder(label, b -> {
             setter.set(nextIntStep(current, steps));
             this.init();
-        }).dimensions(x, y, w, h).tooltip(Tooltip.of(Text.translatable(key + ".tooltip"))).build());
+        }).dimensions(x, y, w, h).tooltip(Tooltip.of(Text.translatable(key + ".tooltip"))).build(), y);
     }
 
     private void addDoubleCycle(int x, int y, int w, int h, String key, String valueKey, double current, double[] steps, DoubleSetter setter) {
         int display = (int) Math.round(current);
         Text label = Text.translatable(key).copy().append(": ").append(Text.translatable(valueKey, display));
-        this.addDrawableChild(ButtonWidget.builder(label, b -> {
+        addScrollableWidget(ButtonWidget.builder(label, b -> {
             setter.set(nextDoubleStep(current, steps));
             this.init();
-        }).dimensions(x, y, w, h).tooltip(Tooltip.of(Text.translatable(key + ".tooltip"))).build());
+        }).dimensions(x, y, w, h).tooltip(Tooltip.of(Text.translatable(key + ".tooltip"))).build(), y);
     }
 
     private void addPercentCycle(int x, int y, int w, int h, String key, float current, FloatSetter setter) {
         int pct = Math.round(current * 100.0f);
         Text label = Text.translatable(key).copy().append(": ").append(Text.translatable("perfplus.value.percent", pct));
-        this.addDrawableChild(ButtonWidget.builder(label, b -> {
+        addScrollableWidget(ButtonWidget.builder(label, b -> {
             setter.set(nextFloatStep(current, PERCENT_STEPS));
             this.init();
-        }).dimensions(x, y, w, h).tooltip(Tooltip.of(Text.translatable(key + ".tooltip"))).build());
+        }).dimensions(x, y, w, h).tooltip(Tooltip.of(Text.translatable(key + ".tooltip"))).build(), y);
     }
 
     private static int nextIntStep(int current, int[] steps) {
@@ -422,6 +480,9 @@ public final class PerfPlusConfigScreen extends Screen {
         dst.fixLinuxChatKeyLeak = src.fixLinuxChatKeyLeak;
         dst.fixUnfocusedVolumeLeak = src.fixUnfocusedVolumeLeak;
         dst.respectCompanionMods = src.respectCompanionMods;
+    }
+
+    private record ScrollEntry(ButtonWidget button, int baseY) {
     }
 
     private enum Tab {
