@@ -11,6 +11,7 @@ base {
 }
 
 repositories {
+    mavenCentral()
     maven {
         name = "Terraformers"
         url = "https://maven.terraformersmc.com/"
@@ -60,11 +61,12 @@ test {
     useJUnitPlatform()
 }
 
+def archivesNameVal = project.archives_base_name
 jar {
-    inputs.property "archivesName", project.base.archivesName
+    inputs.property "archivesName", archivesNameVal
 
     from("LICENSE") {
-        rename { "${it}_${inputs.property("archivesName")}" }
+        rename { "${it}_${archivesNameVal}" }
     }
 }
 
