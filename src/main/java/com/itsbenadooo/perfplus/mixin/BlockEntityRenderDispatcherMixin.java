@@ -6,8 +6,9 @@ import com.itsbenadooo.perfplus.util.PerfPlusRuntime;
 import net.minecraft.block.entity.BeaconBlockEntity;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.block.entity.BlockEntityRenderDispatcher;
-import net.minecraft.client.render.block.entity.BlockEntityRenderer;
+import net.minecraft.client.render.block.entity.BlockEntityRenderManager;
+import net.minecraft.client.render.block.entity.state.BlockEntityRenderState;
+import net.minecraft.client.render.command.ModelCommandRenderer;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.math.BlockPos;
 import org.spongepowered.asm.mixin.Mixin;
@@ -16,20 +17,22 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Skips rendering distant block entities (chests, signs, banners, skulls, beds)
+ * Skips preparing/rendering distant block entities (chests, signs, banners, skulls, beds)
  * beyond the configured distance from the camera. Beacons are always kept visible.
  */
-@Mixin(BlockEntityRenderDispatcher.class)
+@Mixin(BlockEntityRenderManager.class)
 public abstract class BlockEntityRenderDispatcherMixin {
     @Inject(
-            method = "get(Lnet/minecraft/block/entity/BlockEntity;)Lnet/minecraft/client/render/block/entity/BlockEntityRenderer;",
+            method = "getRenderState(Lnet/minecraft/block/entity/BlockEntity;FLnet/minecraft/client/render/command/ModelCommandRenderer$CrumblingOverlayCommand;)Lnet/minecraft/client/render/block/entity/state/BlockEntityRenderState;",
             at = @At("HEAD"),
             cancellable = true,
             require = 0
     )
-    private <E extends BlockEntity> void perfplus$cullDistantBlockEntity(
+    private <E extends BlockEntity, S extends BlockEntityRenderState> void perfplus$cullDistantBlockEntity(
             E blockEntity,
-            CallbackInfoReturnable<BlockEntityRenderer<E>> cir
+            float tickProgress,
+            ModelCommandRenderer.CrumblingOverlayCommand crumblingOverlay,
+            CallbackInfoReturnable<S> cir
     ) {
         if (blockEntity == null || blockEntity instanceof BeaconBlockEntity) {
             return;
